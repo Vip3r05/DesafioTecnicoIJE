@@ -1,0 +1,65 @@
+[
+  {
+    "id": "1",
+    "title": "Atualizar página de eventos no site da IJE",
+    "department": "Técnico e Desenvolvimento",
+    "assignee": "Diogo Martins",
+    "deadline": "2026-12-03",
+    "status": "em curso",
+    "completedAt": null
+  },
+  {
+    "id": "2",
+    "title": "Preparar campanha de recrutamento de inverno",
+    "department": "Marketing e Design",
+    "assignee": "Mariana Costa",
+    "deadline": "2026-11-26",
+    "status": "em curso",
+    "completedAt": null
+  },
+  {
+    "id": "3",
+    "title": "Agendar entrevistas dos novos candidatos",
+    "department": "Recursos Humanos",
+    "assignee": "Beatriz Almeida",
+    "deadline": "2026-12-01",
+    "status": "a fazer",
+    "completedAt": null
+  },
+  {
+    "id": "4",
+    "title": "Contactar empresas parceiras da região",
+    "department": "Relações Externas",
+    "assignee": "Tiago Ferreira",
+    "deadline": "2026-11-25",
+    "status": "a fazer",
+    "completedAt": null
+  },
+  {
+    "id": "5",
+    "title": "Fechar relatório mensal de despesas",
+    "department": "Financeiro e Administrativo",
+    "assignee": "Inês Rodrigues",
+    "deadline": "2026-11-22",
+    "status": "feito",
+    "completedAt": "2026-11-25"
+  },
+  {
+    "id": "6",
+    "title": "Definir roadmap do próximo projeto interno",
+    "department": "Inovação e Projetos",
+    "assignee": "João Pereira",
+    "deadline": "2026-12-06",
+    "status": "a fazer",
+    "completedAt": null
+  },
+  {
+    "id": "7",
+    "title": "Publicar resumo mensal nas redes sociais",
+    "department": "Marketing e Design",
+    "assignee": "Sofia Lopes",
+    "deadline": "2026-12-08",
+    "status": "feito",
+    "completedAt": "2026-11-27"
+  }
+]
