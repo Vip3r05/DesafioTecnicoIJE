@@ -46,9 +46,9 @@ body {
     color: $color-muted;
 
     @include hover-active {
-      color: $color-danger;
-      border-color: rgba($color-danger, 0.45);
-      background-color: rgba($color-danger, 0.06);
+      color: #ffffff;
+      border-color: $color-primary;
+      background-color: $color-primary;
     }
   }
 
@@ -130,7 +130,7 @@ body {
     color: #ffffff;
 
     @include hover-active(true) {
-      background-color: #9b2c2c;
+      background-color: #b91c1c;
     }
   }
 }
