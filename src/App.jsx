@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Header from './components/layout/Header.jsx';
 import TaskFilters from './components/tasks/TaskFilters.jsx';
 import TaskForm from './components/tasks/TaskForm.jsx';
@@ -48,7 +48,7 @@ function App() {
     setFormModal(modalState);
   }
 
-  const closeFormModal = useCallback(() => {
+  function closeFormModal() {
     if (!formModal || isClosingModal) {
       return;
     }
@@ -59,7 +59,7 @@ function App() {
       setIsClosingModal(false);
       closeTimerRef.current = null;
     }, MODAL_CLOSE_DURATION_MS);
-  }, [formModal, isClosingModal]);
+  }
 
   function handleFormSubmit(formData) {
     if (isClosingModal) {

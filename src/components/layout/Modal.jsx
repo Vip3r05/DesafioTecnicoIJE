@@ -1,10 +1,14 @@
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 
 function Modal({ title, isClosing = false, onClose, children }) {
+  const handleEscape = useEffectEvent(() => {
+    onClose?.();
+  });
+
   useEffect(() => {
     function handleKeyDown(event) {
       if (event.key === 'Escape') {
-        onClose?.();
+        handleEscape();
       }
     }
 
@@ -16,7 +20,7 @@ function Modal({ title, isClosing = false, onClose, children }) {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [onClose]);
+  }, []);
 
   function handleBackdropClick(event) {
     if (event.target === event.currentTarget) {

@@ -11,6 +11,14 @@ function toggleListItem(list, value) {
 
 const DEFAULT_MAX_TASKS = '10';
 
+function getPageLimit(maxTasks) {
+  if (maxTasks === 'all') {
+    return null;
+  }
+  const limit = Number(maxTasks);
+  return Number.isFinite(limit) && limit > 0 ? limit : null;
+}
+
 /**
  * Hook principal para gerir tarefas, filtros múltiplos, paginação e persistência no localStorage.
  */
@@ -42,30 +50,20 @@ export function useTasks() {
     });
   }, [tasks, selectedDepartments, selectedStatuses]);
 
-  const totalPages = useMemo(() => {
-    if (maxTasks === 'all') {
-      return 1;
-    }
-    const limit = Number(maxTasks);
-    if (!Number.isFinite(limit) || limit <= 0) {
-      return 1;
-    }
-    return Math.max(1, Math.ceil(filteredTasks.length / limit));
-  }, [filteredTasks.length, maxTasks]);
+  const pageLimit = getPageLimit(maxTasks);
+  const totalPages = pageLimit
+    ? Math.max(1, Math.ceil(filteredTasks.length / pageLimit))
+    : 1;
 
   const safePage = Math.min(currentPage, totalPages);
 
   const paginatedTasks = useMemo(() => {
-    if (maxTasks === 'all') {
+    if (!pageLimit) {
       return filteredTasks;
     }
-    const limit = Number(maxTasks);
-    if (!Number.isFinite(limit) || limit <= 0) {
-      return filteredTasks;
-    }
-    const start = (safePage - 1) * limit;
-    return filteredTasks.slice(start, start + limit);
-  }, [filteredTasks, maxTasks, safePage]);
+    const start = (safePage - 1) * pageLimit;
+    return filteredTasks.slice(start, start + pageLimit);
+  }, [filteredTasks, pageLimit, safePage]);
 
   function toggleDepartment(department) {
     setSelectedDepartments((prev) => toggleListItem(prev, department));
