@@ -10,3 +10,56 @@ $color-text: #1f2933;
 $color-muted: #52606d;
 $color-border: #d9e2ec;
 $radius-md: 10px;
+
+@mixin surface {
+  background-color: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+}
+
+@mixin form-control {
+  border: 1px solid $color-border;
+  border-radius: 6px;
+  background-color: $color-surface;
+  color: $color-text;
+  font-family: inherit;
+
+  &:focus {
+    outline: 2px solid rgba($color-primary, 0.25);
+    border-color: $color-primary;
+  }
+}
+
+@mixin hover-only($not-disabled: false) {
+  @media (hover: hover) and (pointer: fine) {
+    @if $not-disabled {
+      &:hover:not(:disabled) { @content; }
+    } @else {
+      &:hover { @content; }
+    }
+  }
+}
+
+@mixin hover-active($not-disabled: false) {
+  @include hover-only($not-disabled) { @content; }
+
+  @if $not-disabled {
+    &:active:not(:disabled) { @content; }
+  } @else {
+    &:active { @content; }
+  }
+}
+
+@mixin collapsible($transition...) {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+  transition: $transition;
+
+  &.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    pointer-events: auto;
+  }
+}

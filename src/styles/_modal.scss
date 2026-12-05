@@ -1,0 +1,105 @@
+@use 'variables' as *;
+
+@keyframes modal-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modal-backdrop-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes modal-dialog-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes modal-dialog-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(10px) scale(0.97); }
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background-color: rgba(15, 23, 42, 0.5);
+  animation: modal-backdrop-in 0.2s ease forwards;
+
+  &.is-closing {
+    animation: modal-backdrop-out 0.4s ease forwards;
+  }
+}
+
+.modal-dialog {
+  @include surface;
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-top: 4px solid $color-primary;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+  animation: modal-dialog-in 0.5s ease-in-out forwards;
+
+  &.is-closing {
+    animation: modal-dialog-out 0.4s ease forwards;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid $color-border;
+
+    h2 {
+      font-size: 1.15rem;
+      color: $color-text;
+    }
+  }
+
+  &__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: $color-muted;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+
+    @include hover-only {
+      background-color: $color-bg;
+      color: $color-text;
+    }
+  }
+
+  &__body {
+    padding: 1.25rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .modal-dialog {
+    &__header,
+    &__body {
+      padding: 1rem;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-backdrop,
+  .modal-dialog {
+    animation: none;
+  }
+}
