@@ -149,6 +149,10 @@ export function useTasks() {
     );
   }
 
+  function deleteTask(taskId) {
+    setTasks((prev) => prev.filter((task) => task.id !== taskId));
+  }
+
   function clearFilters() {
     setSelectedDepartments([]);
     setSelectedAssignees([]);
@@ -182,6 +186,7 @@ export function useTasks() {
     clearFilters,
     addTask,
     updateTask,
+    deleteTask,
     resetTasks,
   };
 }

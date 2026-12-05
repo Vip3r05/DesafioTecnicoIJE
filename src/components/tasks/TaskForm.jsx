@@ -83,6 +83,7 @@ function TaskForm({
   departments = DEPARTMENTS,
   isClosing = false,
   onSubmit,
+  onDelete,
   onCancel,
 }) {
   const isEditing = Boolean(task);
@@ -284,6 +285,15 @@ function TaskForm({
         </div>
 
         <div className="modal-actions">
+          {isEditing && onDelete && (
+            <button
+              type="button"
+              className="btn btn--danger-outline modal-actions__start"
+              onClick={() => onDelete(task)}
+            >
+              Apagar
+            </button>
+          )}
           <button
             type="button"
             className="btn btn--secondary"

@@ -65,7 +65,7 @@ function TaskList({
             <nav className="task-pagination" aria-label="Paginação de tarefas">
               <button
                 type="button"
-                className="btn btn--secondary task-pagination__btn"
+                className="btn btn--outline task-pagination__btn"
                 onClick={() => onPageChange?.(currentPage - 1)}
                 disabled={currentPage <= 1}
               >
@@ -78,7 +78,7 @@ function TaskList({
 
               <button
                 type="button"
-                className="btn btn--secondary task-pagination__btn"
+                className="btn btn--outline task-pagination__btn"
                 onClick={() => onPageChange?.(currentPage + 1)}
                 disabled={currentPage >= totalPages}
               >

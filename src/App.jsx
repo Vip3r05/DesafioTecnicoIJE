@@ -29,6 +29,7 @@ function App() {
     clearFilters,
     addTask,
     updateTask,
+    deleteTask,
     resetTasks,
   } = useTasks();
 
@@ -90,6 +91,15 @@ function App() {
     closeModal();
   }
 
+  function handleConfirmDelete() {
+    if (isClosingModal || !activeModal?.task) {
+      return;
+    }
+
+    deleteTask(activeModal.task.id);
+    closeModal();
+  }
+
   const isFormModalOpen =
     activeModal?.mode === 'create' || activeModal?.mode === 'edit';
 
@@ -104,6 +114,18 @@ function App() {
           departments={departments}
           isClosing={isClosingModal}
           onSubmit={handleFormSubmit}
+          onDelete={(task) => openModal({ mode: 'delete', task })}
+          onCancel={closeModal}
+        />
+      )}
+
+      {activeModal?.mode === 'delete' && activeModal.task && (
+        <ConfirmModal
+          title="Apagar tarefa"
+          message={`Tens a certeza que queres apagar a Tarefa "${activeModal.task.title}"?`}
+          confirmLabel="Sim, apagar"
+          isClosing={isClosingModal}
+          onConfirm={handleConfirmDelete}
           onCancel={closeModal}
         />
       )}

@@ -23,71 +23,6 @@ body {
   padding: 1.75rem 1.25rem 3rem;
 }
 
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1rem;
-  padding-bottom: 1.25rem;
-  margin-bottom: 1.5rem;
-  border-bottom: 1px solid $color-border;
-
-  &__main {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
-
-  &__reset-btn {
-    gap: 0.45rem;
-    padding: 0.45rem 0.85rem;
-    font-size: 0.85rem;
-    color: $color-muted;
-
-    @include hover-active {
-      color: #ffffff;
-      border-color: $color-primary;
-      background-color: $color-primary;
-    }
-  }
-
-  &__brand {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.5rem 0.9rem;
-    border-radius: 8px;
-    background-color: $color-primary;
-    color: #ffffff;
-    font-size: 1rem;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    flex-shrink: 0;
-  }
-
-  &__content {
-    h1 {
-      color: $color-primary;
-      font-size: 1.65rem;
-      line-height: 1.2;
-      margin-bottom: 0.15rem;
-    }
-
-    p {
-      color: $color-muted;
-      font-size: 0.95rem;
-    }
-  }
-}
-
-.workspace-layout {
-  display: grid;
-  grid-template-columns: 270px 1fr;
-  gap: 1.5rem;
-  align-items: start;
-}
-
 .btn {
   display: inline-flex;
   align-items: center;
@@ -125,14 +60,101 @@ body {
     }
   }
 
+  &--outline {
+    background-color: $color-surface;
+    border-color: rgba($color-muted, 0.45);
+    color: $color-muted;
+
+    @include hover-active(true) {
+      color: #ffffff;
+      border-color: $color-primary;
+      background-color: $color-primary;
+    }
+
+    &:focus-visible {
+      outline: 2px solid rgba($color-primary, 0.3);
+      outline-offset: 2px;
+    }
+  }
+
   &--danger {
     background-color: $color-danger;
     color: #ffffff;
 
     @include hover-active(true) {
-      background-color: #b91c1c;
+      background-color: #962520;
     }
   }
+
+  &--danger-outline {
+    background-color: $color-surface;
+    color: $color-danger;
+    border-color: rgba($color-danger, 0.45);
+
+    @include hover-active(true) {
+      background-color: $color-danger;
+      border-color: $color-danger;
+      color: #ffffff;
+    }
+  }
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid $color-border;
+
+  &__main {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  &__reset-btn {
+    gap: 0.45rem;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.85rem;
+  }
+
+  &__brand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    background-color: $color-primary;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    flex-shrink: 0;
+  }
+
+  &__content {
+    h1 {
+      color: $color-primary;
+      font-size: 1.65rem;
+      line-height: 1.2;
+      margin-bottom: 0.15rem;
+    }
+
+    p {
+      color: $color-muted;
+      font-size: 0.95rem;
+    }
+  }
+}
+
+.workspace-layout {
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  gap: 1.5rem;
+  align-items: start;
 }
 
 .fab-new-task {
