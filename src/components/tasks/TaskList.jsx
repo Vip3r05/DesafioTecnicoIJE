@@ -1,3 +1,4 @@
+import { STATUS_MODIFIER_MAP, TASK_STATUSES } from '../../data/constants.js';
 import TaskCard from './TaskCard.jsx';
 
 function TaskList({
@@ -18,7 +19,20 @@ function TaskList({
   return (
     <section className="task-list" aria-label="Lista de tarefas">
       <div className="task-list__header">
-        <h2>Tarefas</h2>
+        <div className="task-list__title-group">
+          <h2>Tarefas</h2>
+          <ul className="task-legend" aria-label="Legenda de estados">
+            {TASK_STATUSES.map((status) => (
+              <li key={status} className="task-legend__item">
+                <span
+                  className={`task-legend__dot task-legend__dot--${STATUS_MODIFIER_MAP[status] ?? 'todo'}`}
+                  aria-hidden="true"
+                />
+                <span>{status}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
         <span className="task-list__count">{countLabel}</span>
       </div>
 

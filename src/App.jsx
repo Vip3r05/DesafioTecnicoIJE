@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import ConfirmModal from './components/layout/ConfirmModal.jsx';
 import Header from './components/layout/Header.jsx';
 import TaskFilters from './components/tasks/TaskFilters.jsx';
 import TaskForm from './components/tasks/TaskForm.jsx';
@@ -15,20 +16,25 @@ function App() {
     currentPage,
     totalPages,
     departments,
+    assignees,
     selectedDepartments,
+    selectedAssignees,
     selectedStatuses,
     maxTasks,
     toggleDepartment,
+    toggleAssignee,
     toggleStatus,
     setMaxTasks,
     setCurrentPage,
     clearFilters,
     addTask,
     updateTask,
+    resetTasks,
   } = useTasks();
 
-  const [formModal, setFormModal] = useState(null);
+  const [activeModal, setActiveModal] = useState(null);
   const [isClosingModal, setIsClosingModal] = useState(false);
+  const [filtersResetKey, setFiltersResetKey] = useState(0);
   const closeTimerRef = useRef(null);
 
   useEffect(() => {
@@ -39,23 +45,23 @@ function App() {
     };
   }, []);
 
-  function openFormModal(modalState) {
+  function openModal(modalState) {
     if (closeTimerRef.current) {
       clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
     }
     setIsClosingModal(false);
-    setFormModal(modalState);
+    setActiveModal(modalState);
   }
 
-  function closeFormModal() {
-    if (!formModal || isClosingModal) {
+  function closeModal() {
+    if (!activeModal || isClosingModal) {
       return;
     }
 
     setIsClosingModal(true);
     closeTimerRef.current = setTimeout(() => {
-      setFormModal(null);
+      setActiveModal(null);
       setIsClosingModal(false);
       closeTimerRef.current = null;
     }, MODAL_CLOSE_DURATION_MS);
@@ -66,36 +72,64 @@ function App() {
       return;
     }
 
-    if (formModal?.mode === 'edit' && formModal.task) {
-      updateTask(formModal.task.id, formData);
+    if (activeModal?.mode === 'edit' && activeModal.task) {
+      updateTask(activeModal.task.id, formData);
     } else {
       addTask(formData);
     }
-    closeFormModal();
+    closeModal();
   }
+
+  function handleConfirmReset() {
+    if (isClosingModal) {
+      return;
+    }
+
+    resetTasks();
+    setFiltersResetKey((prev) => prev + 1);
+    closeModal();
+  }
+
+  const isFormModalOpen =
+    activeModal?.mode === 'create' || activeModal?.mode === 'edit';
 
   return (
     <main className="app-container">
-      <Header />
+      <Header onResetTasks={() => openModal({ mode: 'reset' })} />
 
-      {formModal && (
+      {isFormModalOpen && (
         <TaskForm
-          key={formModal.mode === 'edit' ? formModal.task.id : 'new'}
-          task={formModal.mode === 'edit' ? formModal.task : null}
+          key={activeModal.mode === 'edit' ? activeModal.task.id : 'new'}
+          task={activeModal.mode === 'edit' ? activeModal.task : null}
           departments={departments}
           isClosing={isClosingModal}
           onSubmit={handleFormSubmit}
-          onCancel={closeFormModal}
+          onCancel={closeModal}
+        />
+      )}
+
+      {activeModal?.mode === 'reset' && (
+        <ConfirmModal
+          title="Repor tarefas"
+          message="Todas as tarefas criadas ou editadas vão ser substituídas pelos dados iniciais."
+          confirmLabel="Sim, repor tarefas"
+          isClosing={isClosingModal}
+          onConfirm={handleConfirmReset}
+          onCancel={closeModal}
         />
       )}
 
       <div className="workspace-layout">
         <TaskFilters
+          key={filtersResetKey}
           departments={departments}
+          assignees={assignees}
           selectedDepartments={selectedDepartments}
+          selectedAssignees={selectedAssignees}
           selectedStatuses={selectedStatuses}
           maxTasks={maxTasks}
           onToggleDepartment={toggleDepartment}
+          onToggleAssignee={toggleAssignee}
           onToggleStatus={toggleStatus}
           onMaxTasksChange={setMaxTasks}
           onClearFilters={clearFilters}
@@ -108,15 +142,15 @@ function App() {
           currentPage={currentPage}
           totalPages={totalPages}
           onPageChange={setCurrentPage}
-          onEditTask={(task) => openFormModal({ mode: 'edit', task })}
-          onCreateTask={() => openFormModal({ mode: 'create' })}
+          onEditTask={(task) => openModal({ mode: 'edit', task })}
+          onCreateTask={() => openModal({ mode: 'create' })}
         />
       </div>
 
       <button
         type="button"
         className="btn btn--primary fab-new-task"
-        onClick={() => openFormModal({ mode: 'create' })}
+        onClick={() => openModal({ mode: 'create' })}
       >
         + Nova Tarefa
       </button>

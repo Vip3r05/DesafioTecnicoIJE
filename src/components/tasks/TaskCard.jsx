@@ -1,10 +1,5 @@
+import { STATUS_MODIFIER_MAP } from '../../data/constants.js';
 import { formatDeadline, getTaskDelayStatus } from '../../utils/taskUtils.js';
-
-const STATUS_CLASS_MAP = {
-  'a fazer': 'todo',
-  'em curso': 'in-progress',
-  feito: 'done',
-};
 
 const DELAY_BADGE_MAP = {
   overdue: {
@@ -20,7 +15,7 @@ const DELAY_BADGE_MAP = {
 function TaskCard({ task, onEdit }) {
   const delayStatus = getTaskDelayStatus(task);
   const delayBadge = delayStatus ? DELAY_BADGE_MAP[delayStatus] : null;
-  const statusModifier = STATUS_CLASS_MAP[task.status] ?? 'todo';
+  const statusModifier = STATUS_MODIFIER_MAP[task.status] ?? 'todo';
 
   return (
     <li className={`task-card task-card--${statusModifier}`}>

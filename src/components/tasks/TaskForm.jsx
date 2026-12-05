@@ -1,7 +1,58 @@
 import { useState } from 'react';
 import { DEPARTMENTS, TASK_STATUSES } from '../../data/constants.js';
 import { getTodayIsoDate } from '../../utils/taskUtils.js';
+import DatePicker from '../layout/DatePicker.jsx';
 import Modal from '../layout/Modal.jsx';
+
+const FIELD_IDS = {
+  title: 'task-title',
+  department: 'task-department',
+  assignee: 'task-assignee',
+  deadline: 'task-deadline',
+  completedAt: 'task-completed-at',
+};
+
+function validateForm(data) {
+  const errors = {};
+
+  if (!data.title.trim()) {
+    errors.title = 'Indica o título da tarefa.';
+  }
+  if (!data.department) {
+    errors.department = 'Seleciona um departamento.';
+  }
+  if (!data.assignee.trim()) {
+    errors.assignee = 'Indica o responsável.';
+  }
+  if (!data.deadline) {
+    errors.deadline = 'Seleciona um prazo.';
+  }
+  if (data.status === 'feito' && !data.completedAt) {
+    errors.completedAt = 'Seleciona a data de conclusão.';
+  }
+
+  return errors;
+}
+
+function RequiredMark() {
+  return (
+    <span className="task-form__required" aria-hidden="true">
+      *
+    </span>
+  );
+}
+
+function FieldError({ message }) {
+  if (!message) {
+    return null;
+  }
+
+  return (
+    <span className="task-form__field-error" role="alert">
+      {message}
+    </span>
+  );
+}
 
 function buildInitialForm(task, departments) {
   if (task) {
@@ -38,10 +89,9 @@ function TaskForm({
   const [formData, setFormData] = useState(() =>
     buildInitialForm(task, departments)
   );
-  const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
 
-  function handleChange(event) {
-    const { name, value } = event.target;
+  function updateField(name, value) {
     setFormData((prev) => {
       if (name === 'status') {
         return {
@@ -53,32 +103,40 @@ function TaskForm({
       }
       return { ...prev, [name]: value };
     });
-    if (error) setError('');
+
+    setFieldErrors((prev) => {
+      if (!prev[name] && !(name === 'status' && value !== 'feito' && prev.completedAt)) {
+        return prev;
+      }
+      const next = { ...prev };
+      delete next[name];
+      if (name === 'status' && value !== 'feito') {
+        delete next.completedAt;
+      }
+      return next;
+    });
+  }
+
+  function handleChange(event) {
+    updateField(event.target.name, event.target.value);
   }
 
   function handleSubmit(event) {
     event.preventDefault();
 
-    const title = formData.title.trim();
-    const assignee = formData.assignee.trim();
-    const missingCompletionDate =
-      formData.status === 'feito' && !formData.completedAt;
+    const errors = validateForm(formData);
+    const firstInvalidField = Object.keys(errors)[0];
 
-    if (
-      !title ||
-      !assignee ||
-      !formData.department ||
-      !formData.deadline ||
-      missingCompletionDate
-    ) {
-      setError('Preenche todos os campos obrigatórios.');
+    if (firstInvalidField) {
+      setFieldErrors(errors);
+      document.getElementById(FIELD_IDS[firstInvalidField])?.focus();
       return;
     }
 
     onSubmit({
-      title,
+      title: formData.title.trim(),
       department: formData.department,
-      assignee,
+      assignee: formData.assignee.trim(),
       deadline: formData.deadline,
       status: formData.status,
       completedAt: formData.status === 'feito' ? formData.completedAt : null,
@@ -93,26 +151,42 @@ function TaskForm({
     >
       <form className="task-form" onSubmit={handleSubmit} noValidate>
         <div className="task-form__grid">
-          <div className="task-form__field task-form__field--full">
-            <label htmlFor="task-title">Título *</label>
+          <div
+            className={`task-form__field task-form__field--full ${
+              fieldErrors.title ? 'task-form__field--error' : ''
+            }`.trim()}
+          >
+            <label htmlFor={FIELD_IDS.title}>
+              Título <RequiredMark />
+            </label>
             <input
-              id="task-title"
+              id={FIELD_IDS.title}
               name="title"
               type="text"
+              maxLength={120}
               placeholder="Ex.: Rever apresentação da reunião geral"
               value={formData.title}
               onChange={handleChange}
+              aria-invalid={Boolean(fieldErrors.title)}
               required
             />
+            <FieldError message={fieldErrors.title} />
           </div>
 
-          <div className="task-form__field">
-            <label htmlFor="task-department">Departamento *</label>
+          <div
+            className={`task-form__field ${
+              fieldErrors.department ? 'task-form__field--error' : ''
+            }`.trim()}
+          >
+            <label htmlFor={FIELD_IDS.department}>
+              Departamento <RequiredMark />
+            </label>
             <select
-              id="task-department"
+              id={FIELD_IDS.department}
               name="department"
               value={formData.department}
               onChange={handleChange}
+              aria-invalid={Boolean(fieldErrors.department)}
               required
             >
               {departments.map((dept) => (
@@ -121,31 +195,46 @@ function TaskForm({
                 </option>
               ))}
             </select>
+            <FieldError message={fieldErrors.department} />
           </div>
 
-          <div className="task-form__field">
-            <label htmlFor="task-assignee">Responsável *</label>
+          <div
+            className={`task-form__field ${
+              fieldErrors.assignee ? 'task-form__field--error' : ''
+            }`.trim()}
+          >
+            <label htmlFor={FIELD_IDS.assignee}>
+              Responsável <RequiredMark />
+            </label>
             <input
-              id="task-assignee"
+              id={FIELD_IDS.assignee}
               name="assignee"
               type="text"
+              maxLength={80}
               placeholder="Ex.: Ana Silva"
               value={formData.assignee}
               onChange={handleChange}
+              aria-invalid={Boolean(fieldErrors.assignee)}
               required
             />
+            <FieldError message={fieldErrors.assignee} />
           </div>
 
-          <div className="task-form__field">
-            <label htmlFor="task-deadline">Prazo *</label>
-            <input
-              id="task-deadline"
-              name="deadline"
-              type="date"
+          <div
+            className={`task-form__field ${
+              fieldErrors.deadline ? 'task-form__field--error' : ''
+            }`.trim()}
+          >
+            <label htmlFor={FIELD_IDS.deadline}>
+              Prazo <RequiredMark />
+            </label>
+            <DatePicker
+              id={FIELD_IDS.deadline}
               value={formData.deadline}
-              onChange={handleChange}
-              required
+              invalid={Boolean(fieldErrors.deadline)}
+              onChange={(value) => updateField('deadline', value)}
             />
+            <FieldError message={fieldErrors.deadline} />
           </div>
 
           <div className="task-form__field">
@@ -172,25 +261,29 @@ function TaskForm({
           aria-hidden={formData.status !== 'feito'}
         >
           <div className="task-form__collapse-inner">
-            <div className="task-form__field">
-              <label htmlFor="task-completed-at">Data de conclusão *</label>
-              <input
-                id="task-completed-at"
-                name="completedAt"
-                type="date"
+            <div
+              className={`task-form__field ${
+                fieldErrors.completedAt ? 'task-form__field--error' : ''
+              }`.trim()}
+            >
+              <label htmlFor={FIELD_IDS.completedAt}>
+                Data de conclusão <RequiredMark />
+              </label>
+              <DatePicker
+                id={FIELD_IDS.completedAt}
                 value={formData.completedAt}
-                onChange={handleChange}
+                invalid={Boolean(fieldErrors.completedAt)}
+                onChange={(value) => updateField('completedAt', value)}
                 disabled={formData.status !== 'feito'}
-                required={formData.status === 'feito'}
                 tabIndex={formData.status === 'feito' ? 0 : -1}
+                preset="past"
               />
+              <FieldError message={fieldErrors.completedAt} />
             </div>
           </div>
         </div>
 
-        {error && <p className="task-form__error">{error}</p>}
-
-        <div className="task-form__actions">
+        <div className="modal-actions">
           <button
             type="button"
             className="btn btn--secondary"

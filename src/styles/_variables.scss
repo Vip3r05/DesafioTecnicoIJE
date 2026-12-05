@@ -24,9 +24,28 @@ $radius-md: 10px;
   color: $color-text;
   font-family: inherit;
 
-  &:focus {
+  &:focus,
+  &.is-open {
     outline: 2px solid rgba($color-primary, 0.25);
     border-color: $color-primary;
+  }
+}
+
+@mixin icon-ghost-btn($size: 28px, $radius: 6px) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: $size;
+  height: $size;
+  border: none;
+  border-radius: $radius;
+  background: transparent;
+  color: $color-muted;
+  cursor: pointer;
+
+  @include hover-only {
+    background-color: $color-bg;
+    color: $color-text;
   }
 }
 
@@ -61,5 +80,23 @@ $radius-md: 10px;
     grid-template-rows: 1fr;
     opacity: 1;
     pointer-events: auto;
+  }
+}
+
+@mixin thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba($color-muted, 0.35) transparent;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: rgba($color-muted, 0.35);
+    border-radius: 999px;
   }
 }

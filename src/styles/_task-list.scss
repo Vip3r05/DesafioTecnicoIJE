@@ -1,5 +1,11 @@
 @use 'variables' as *;
 
+$status-colors: (
+  'todo': $color-status-todo,
+  'in-progress': $color-status-in-progress,
+  'done': $color-status-done,
+);
+
 .task-list {
   min-width: 0;
 
@@ -7,13 +13,21 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    flex-wrap: wrap;
+    gap: 0.65rem 1rem;
     margin-bottom: 0.75rem;
 
     h2 {
       font-size: 1.25rem;
       color: $color-text;
     }
+  }
+
+  &__title-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
   }
 
   &__actions {
@@ -62,6 +76,37 @@
   }
 }
 
+.task-legend {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.9rem;
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: $color-muted;
+    text-transform: capitalize;
+  }
+
+  &__dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    flex-shrink: 0;
+
+    @each $name, $color in $status-colors {
+      &--#{$name} {
+        background-color: $color;
+      }
+    }
+  }
+}
+
 .task-pagination {
   display: flex;
   align-items: center;
@@ -93,9 +138,11 @@
   padding: 1rem 1.25rem;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
 
-  &--todo { border-left-color: $color-status-todo; }
-  &--in-progress { border-left-color: $color-status-in-progress; }
-  &--done { border-left-color: $color-status-done; }
+  @each $name, $color in $status-colors {
+    &--#{$name} {
+      border-left-color: $color;
+    }
+  }
 
   &__main {
     min-width: 0;
@@ -103,6 +150,7 @@
     h3 {
       font-size: 1rem;
       margin-bottom: 0.25rem;
+      overflow-wrap: anywhere;
     }
   }
 
@@ -112,6 +160,7 @@
     gap: 0.35rem 0.5rem;
     font-size: 0.9rem;
     color: $color-muted;
+    overflow-wrap: anywhere;
   }
 
   &__status {

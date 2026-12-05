@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { DEPARTMENTS } from '../data/constants.js';
-import { loadTasks, saveTasks } from '../services/taskStorage.js';
+import { DEFAULT_MAX_TASKS, DEPARTMENTS } from '../data/constants.js';
+import {
+  loadTasks,
+  resetTasks as resetStoredTasks,
+  saveTasks,
+} from '../services/taskStorage.js';
 import { getTodayIsoDate } from '../utils/taskUtils.js';
 
 function toggleListItem(list, value) {
@@ -9,14 +13,11 @@ function toggleListItem(list, value) {
     : [...list, value];
 }
 
-const DEFAULT_MAX_TASKS = '10';
-
 function getPageLimit(maxTasks) {
-  if (maxTasks === 'all') {
-    return null;
-  }
-  const limit = Number(maxTasks);
-  return Number.isFinite(limit) && limit > 0 ? limit : null;
+  const limit = Number.parseInt(maxTasks, 10);
+  return Number.isFinite(limit) && limit > 0
+    ? limit
+    : Number(DEFAULT_MAX_TASKS);
 }
 
 /**
@@ -25,6 +26,7 @@ function getPageLimit(maxTasks) {
 export function useTasks() {
   const [tasks, setTasks] = useState(() => loadTasks());
   const [selectedDepartments, setSelectedDepartments] = useState([]);
+  const [selectedAssignees, setSelectedAssignees] = useState([]);
   const [selectedStatuses, setSelectedStatuses] = useState([]);
   const [maxTasks, setMaxTasksState] = useState(DEFAULT_MAX_TASKS);
   const [currentPage, setCurrentPage] = useState(1);
@@ -38,29 +40,46 @@ export function useTasks() {
     return Array.from(new Set([...DEPARTMENTS, ...fromTasks]));
   }, [tasks]);
 
+  const assignees = useMemo(() => {
+    const fromTasks = tasks
+      .map((task) => task.assignee?.trim())
+      .filter(Boolean);
+    return Array.from(new Set(fromTasks)).sort((a, b) =>
+      a.localeCompare(b, 'pt')
+    );
+  }, [tasks]);
+
+  const activeSelectedDepartments = useMemo(
+    () => selectedDepartments.filter((dept) => departments.includes(dept)),
+    [selectedDepartments, departments]
+  );
+
+  const activeSelectedAssignees = useMemo(
+    () => selectedAssignees.filter((name) => assignees.includes(name)),
+    [selectedAssignees, assignees]
+  );
+
   const filteredTasks = useMemo(() => {
     return tasks.filter((task) => {
       const matchesDept =
-        selectedDepartments.length === 0 ||
-        selectedDepartments.includes(task.department);
+        activeSelectedDepartments.length === 0 ||
+        activeSelectedDepartments.includes(task.department);
+      const matchesAssignee =
+        activeSelectedAssignees.length === 0 ||
+        activeSelectedAssignees.includes(task.assignee?.trim());
       const matchesStatus =
         selectedStatuses.length === 0 ||
         selectedStatuses.includes(task.status);
-      return matchesDept && matchesStatus;
+      return matchesDept && matchesAssignee && matchesStatus;
     });
-  }, [tasks, selectedDepartments, selectedStatuses]);
+  }, [tasks, activeSelectedDepartments, activeSelectedAssignees, selectedStatuses]);
 
   const pageLimit = getPageLimit(maxTasks);
-  const totalPages = pageLimit
-    ? Math.max(1, Math.ceil(filteredTasks.length / pageLimit))
-    : 1;
+  const totalPages = Math.max(1, Math.ceil(filteredTasks.length / pageLimit));
 
   const safePage = Math.min(currentPage, totalPages);
 
   const paginatedTasks = useMemo(() => {
-    if (!pageLimit) {
-      return filteredTasks;
-    }
     const start = (safePage - 1) * pageLimit;
     return filteredTasks.slice(start, start + pageLimit);
   }, [filteredTasks, pageLimit, safePage]);
@@ -70,13 +89,22 @@ export function useTasks() {
     setCurrentPage(1);
   }
 
+  function toggleAssignee(assignee) {
+    setSelectedAssignees((prev) => toggleListItem(prev, assignee));
+    setCurrentPage(1);
+  }
+
   function toggleStatus(status) {
     setSelectedStatuses((prev) => toggleListItem(prev, status));
     setCurrentPage(1);
   }
 
   function setMaxTasks(value) {
-    setMaxTasksState(value);
+    const parsed = Number.parseInt(value, 10);
+    if (!Number.isFinite(parsed) || parsed < 1) {
+      return;
+    }
+    setMaxTasksState(String(parsed));
     setCurrentPage(1);
   }
 
@@ -121,15 +149,17 @@ export function useTasks() {
     );
   }
 
-  function updateTaskStatus(taskId, newStatus) {
-    updateTask(taskId, { status: newStatus });
-  }
-
   function clearFilters() {
     setSelectedDepartments([]);
+    setSelectedAssignees([]);
     setSelectedStatuses([]);
     setMaxTasksState(DEFAULT_MAX_TASKS);
     setCurrentPage(1);
+  }
+
+  function resetTasks() {
+    setTasks(resetStoredTasks());
+    clearFilters();
   }
 
   return {
@@ -139,16 +169,19 @@ export function useTasks() {
     currentPage: safePage,
     totalPages,
     departments,
-    selectedDepartments,
+    assignees,
+    selectedDepartments: activeSelectedDepartments,
+    selectedAssignees: activeSelectedAssignees,
     selectedStatuses,
     maxTasks,
     toggleDepartment,
+    toggleAssignee,
     toggleStatus,
     setMaxTasks,
     setCurrentPage,
     clearFilters,
     addTask,
     updateTask,
-    updateTaskStatus,
+    resetTasks,
   };
 }

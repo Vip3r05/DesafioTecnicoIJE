@@ -28,13 +28,31 @@
       padding: 0.55rem 0.75rem;
       font-size: 0.95rem;
     }
+
+    &--error {
+      input,
+      select,
+      .date-picker__trigger {
+        border-color: $color-danger;
+
+        &:focus,
+        &.is-open {
+          outline: 2px solid rgba($color-danger, 0.2);
+          border-color: $color-danger;
+        }
+      }
+    }
   }
 
-  &__error {
+  &__required {
     color: $color-danger;
-    font-size: 0.9rem;
+    margin-left: 0.15rem;
+  }
+
+  &__field-error {
+    color: $color-danger;
+    font-size: 0.8rem;
     font-weight: 500;
-    margin-top: 0.75rem;
   }
 
   &__collapse {
@@ -58,33 +76,10 @@
       padding: 2px;
     }
   }
-
-  &__actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.75rem;
-    margin-top: 1.25rem;
-  }
 }
 
 @media (max-width: 600px) {
-  .task-form {
-    &__grid {
-      grid-template-columns: 1fr;
-    }
-
-    &__actions {
-      flex-direction: column-reverse;
-
-      .btn {
-        width: 100%;
-      }
-    }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .task-form__collapse {
-    transition: none;
+  .task-form__grid {
+    grid-template-columns: 1fr;
   }
 }

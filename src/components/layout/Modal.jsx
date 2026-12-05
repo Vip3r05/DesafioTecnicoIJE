@@ -1,24 +1,52 @@
-import { useEffect, useEffectEvent } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
+import {
+  getFocusableElements,
+  handleFocusTrapTab,
+} from '../../utils/focusUtils.js';
 
-function Modal({ title, isClosing = false, onClose, children }) {
+function Modal({
+  title,
+  variant = 'default',
+  isClosing = false,
+  onClose,
+  children,
+}) {
+  const dialogRef = useRef(null);
+
   const handleEscape = useEffectEvent(() => {
     onClose?.();
   });
 
   useEffect(() => {
+    const dialog = dialogRef.current;
+    const previousFocused = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+
+    document.body.style.overflow = 'hidden';
+
+    if (dialog) {
+      const initialInput = getFocusableElements(dialog).find((el) =>
+        ['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName)
+      );
+      (initialInput ?? dialog).focus();
+    }
+
     function handleKeyDown(event) {
       if (event.key === 'Escape') {
         handleEscape();
+        return;
       }
+      handleFocusTrapTab(event, dialog);
     }
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
+      if (previousFocused instanceof HTMLElement && previousFocused.isConnected) {
+        previousFocused.focus();
+      }
     };
   }, []);
 
@@ -34,10 +62,12 @@ function Modal({ title, isClosing = false, onClose, children }) {
       onClick={handleBackdropClick}
     >
       <div
-        className={`modal-dialog ${isClosing ? 'is-closing' : ''}`}
+        ref={dialogRef}
+        className={`modal-dialog ${variant !== 'default' ? `modal-dialog--${variant}` : ''} ${isClosing ? 'is-closing' : ''}`.trim()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
+        tabIndex={-1}
       >
         <div className="modal-dialog__header">
           <h2 id="modal-title">{title}</h2>
