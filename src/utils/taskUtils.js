@@ -9,10 +9,27 @@ export function toIsoDate(date) {
 }
 
 /**
+ * Formata um objeto Date para YYYY-MM-DDTHH:mm:ss usando o fuso horário local.
+ */
+export function toIsoDateTime(date) {
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  const seconds = String(date.getSeconds()).padStart(2, '0');
+  return `${toIsoDate(date)}T${hours}:${minutes}:${seconds}`;
+}
+
+/**
  * Devolve a data atual no formato YYYY-MM-DD usando o fuso horário local.
  */
 export function getTodayIsoDate() {
   return toIsoDate(new Date());
+}
+
+/**
+ * Devolve a data e hora atuais no formato YYYY-MM-DDTHH:mm:ss usando o fuso horário local.
+ */
+export function getNowIsoDateTime() {
+  return toIsoDateTime(new Date());
 }
 
 /**
@@ -46,6 +63,16 @@ export function getTaskDelayStatus(task) {
     return 'completed-late';
   }
   return null;
+}
+
+/**
+ * Remove acentos e converte para minúsculas para comparações de pesquisa.
+ */
+export function normalizeText(value) {
+  return String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 }
 
 /**

@@ -8,11 +8,22 @@ export const STATUS_MODIFIER_MAP = {
 
 export const DEFAULT_MAX_TASKS = '5';
 
+export const DEFAULT_SORT_BY = 'created';
+export const DEFAULT_SORT_DIRECTION = 'asc';
+
+export const SORT_OPTIONS = [
+  { value: 'created', label: 'Criação' },
+  { value: 'deadline', label: 'Prazo' },
+  { value: 'assignee', label: 'Responsável' },
+  { value: 'department', label: 'Departamento' },
+  { value: 'status', label: 'Estado' },
+];
+
 export const DEPARTMENTS = [
-  'Técnico e Desenvolvimento',
+  'Financeiro e Administrativo',
+  'Inovação e Projetos',
   'Marketing e Design',
   'Recursos Humanos',
   'Relações Externas',
-  'Financeiro e Administrativo',
-  'Inovação e Projetos',
+  'Técnico e Desenvolvimento',
 ];

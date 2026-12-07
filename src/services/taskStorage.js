@@ -1,7 +1,12 @@
 import { TASK_STATUSES } from '../data/constants.js';
 import initialTasks from '../data/tasks.json';
+import { toIsoDateTime } from '../utils/taskUtils.js';
 
 const STORAGE_KEY = 'ije_tasks';
+
+const INITIAL_CREATED_AT_BY_ID = new Map(
+  initialTasks.map((task) => [task.id, task.createdAt])
+);
 
 function isValidTask(item) {
   return (
@@ -14,10 +19,43 @@ function isValidTask(item) {
     typeof item.assignee === 'string' &&
     typeof item.deadline === 'string' &&
     TASK_STATUSES.includes(item.status) &&
+    (item.createdAt === undefined || typeof item.createdAt === 'string') &&
     (item.completedAt === null ||
       item.completedAt === undefined ||
       typeof item.completedAt === 'string')
   );
+}
+
+function normalizeCreatedAt(tasks) {
+  const nowMs = Date.now();
+  let migrated = false;
+
+  const normalized = tasks.map((task, index) => {
+    if (task.createdAt && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(task.createdAt)) {
+      return task;
+    }
+
+    migrated = true;
+    if (task.createdAt) {
+      const parsed = new Date(task.createdAt);
+      if (!Number.isNaN(parsed.getTime())) {
+        return {
+          ...task,
+          createdAt: toIsoDateTime(parsed),
+        };
+      }
+    }
+
+    const fallbackCreatedAt =
+      INITIAL_CREATED_AT_BY_ID.get(task.id) ??
+      toIsoDateTime(new Date(nowMs - index * 1000));
+    return {
+      ...task,
+      createdAt: fallbackCreatedAt,
+    };
+  });
+
+  return { normalized, migrated };
 }
 
 /**
@@ -31,10 +69,11 @@ export function loadTasks() {
       if (Array.isArray(parsed)) {
         const validTasks = parsed.filter(isValidTask);
         if (parsed.length === 0 || validTasks.length > 0) {
-          if (validTasks.length !== parsed.length) {
-            saveTasks(validTasks);
+          const { normalized, migrated } = normalizeCreatedAt(validTasks);
+          if (validTasks.length !== parsed.length || migrated) {
+            saveTasks(normalized);
           }
-          return validTasks;
+          return normalized;
         }
       }
     }

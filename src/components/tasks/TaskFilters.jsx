@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { DEFAULT_MAX_TASKS, TASK_STATUSES } from '../../data/constants.js';
+import { normalizeText } from '../../utils/taskUtils.js';
+import { ChevronIcon } from '../layout/Icons.jsx';
 
 const PREVIEW_LIMIT = 3;
 
@@ -12,29 +14,11 @@ function parseValidMaxTasks(value) {
   return parsed >= 1 ? String(parsed) : null;
 }
 
-function normalizeText(value) {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
-}
-
-function ChevronIcon({ isRotated }) {
+function FilterChevron({ isRotated }) {
   return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+    <ChevronIcon
       className={`task-filters__chevron ${isRotated ? 'is-rotated' : ''}`}
-      aria-hidden="true"
-    >
-      <polyline points="6 9 12 15 18 9" />
-    </svg>
+    />
   );
 }
 
@@ -50,7 +34,7 @@ function FilterSection({ title, defaultOpen = true, children }) {
         aria-expanded={isOpen}
       >
         <span>{title}</span>
-        <ChevronIcon isRotated={isOpen} />
+        <FilterChevron isRotated={isOpen} />
       </button>
 
       <div
@@ -289,7 +273,7 @@ function TaskFilters({
         aria-expanded={isExpanded}
         aria-label={isExpanded ? 'Ocultar filtros' : 'Mostrar filtros'}
       >
-        <ChevronIcon isRotated={isExpanded} />
+        <FilterChevron isRotated={isExpanded} />
       </button>
     </aside>
   );

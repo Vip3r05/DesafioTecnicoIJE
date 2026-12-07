@@ -3,6 +3,7 @@ import { DEPARTMENTS, TASK_STATUSES } from '../../data/constants.js';
 import { getTodayIsoDate } from '../../utils/taskUtils.js';
 import DatePicker from '../layout/DatePicker.jsx';
 import Modal from '../layout/Modal.jsx';
+import AssigneeInput from './AssigneeInput.jsx';
 
 const FIELD_IDS = {
   title: 'task-title',
@@ -21,8 +22,16 @@ function validateForm(data) {
   if (!data.department) {
     errors.department = 'Seleciona um departamento.';
   }
-  if (!data.assignee.trim()) {
+  const trimmedAssignee = data.assignee.trim();
+  if (!trimmedAssignee) {
     errors.assignee = 'Indica o responsável.';
+  } else if (/\d/.test(trimmedAssignee)) {
+    errors.assignee = 'O nome do responsável não pode conter números.';
+  } else if (
+    !/^[\p{L}\s'-]+$/u.test(trimmedAssignee) ||
+    !/\p{L}/u.test(trimmedAssignee)
+  ) {
+    errors.assignee = 'Indica um nome válido (apenas letras).';
   }
   if (!data.deadline) {
     errors.deadline = 'Seleciona um prazo.';
@@ -81,6 +90,7 @@ function buildInitialForm(task, departments) {
 function TaskForm({
   task = null,
   departments = DEPARTMENTS,
+  assignees = [],
   isClosing = false,
   onSubmit,
   onDelete,
@@ -207,16 +217,12 @@ function TaskForm({
             <label htmlFor={FIELD_IDS.assignee}>
               Responsável <RequiredMark />
             </label>
-            <input
+            <AssigneeInput
               id={FIELD_IDS.assignee}
-              name="assignee"
-              type="text"
-              maxLength={80}
-              placeholder="Ex.: Ana Silva"
               value={formData.assignee}
-              onChange={handleChange}
-              aria-invalid={Boolean(fieldErrors.assignee)}
-              required
+              assignees={assignees}
+              invalid={Boolean(fieldErrors.assignee)}
+              onChange={(value) => updateField('assignee', value)}
             />
             <FieldError message={fieldErrors.assignee} />
           </div>

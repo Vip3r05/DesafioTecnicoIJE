@@ -1,11 +1,5 @@
 @use 'variables' as *;
 
-$status-colors: (
-  'todo': $color-status-todo,
-  'in-progress': $color-status-in-progress,
-  'done': $color-status-done,
-);
-
 .task-list {
   min-width: 0;
 
@@ -31,6 +25,11 @@ $status-colors: (
   }
 
   &__actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
     margin-bottom: 1rem;
   }
 
@@ -128,115 +127,8 @@ $status-colors: (
   }
 }
 
-.task-card {
-  @include surface;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  border-left: 4px solid $color-border;
-  padding: 1rem 1.25rem;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
-
-  @each $name, $color in $status-colors {
-    &--#{$name} {
-      border-left-color: $color;
-    }
-  }
-
-  &__main {
-    min-width: 0;
-
-    h3 {
-      font-size: 1rem;
-      margin-bottom: 0.25rem;
-      overflow-wrap: anywhere;
-    }
-  }
-
-  &__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem 0.5rem;
-    font-size: 0.9rem;
-    color: $color-muted;
-    overflow-wrap: anywhere;
-  }
-
-  &__status {
-    text-transform: capitalize;
-    font-weight: 500;
-    color: $color-text;
-  }
-
-  &__aside {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    flex-shrink: 0;
-  }
-}
-
-.btn-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid $color-border;
-  border-radius: 8px;
-  background-color: $color-surface;
-  color: $color-muted;
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-
-  @include hover-active {
-    background-color: $color-bg;
-    color: $color-primary;
-    border-color: $color-primary;
-  }
-
-  &:focus-visible {
-    outline: 2px solid rgba($color-primary, 0.3);
-    border-color: $color-primary;
-  }
-}
-
-.task-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.25rem 0.65rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  white-space: nowrap;
-
-  &--overdue {
-    background-color: rgba($color-danger, 0.12);
-    color: $color-danger;
-    border: 1px solid rgba($color-danger, 0.25);
-  }
-
-  &--completed-late {
-    background-color: rgba($color-status-in-progress, 0.16);
-    color: #975a16;
-    border: 1px solid rgba($color-status-in-progress, 0.35);
-  }
-}
-
 @media (max-width: 768px) {
-  .task-list__actions {
+  .task-list__add-btn {
     display: none;
-  }
-}
-
-@media (max-width: 600px) {
-  .task-card {
-    flex-direction: column;
-    align-items: stretch;
-
-    &__aside {
-      justify-content: flex-end;
-    }
   }
 }

@@ -20,10 +20,14 @@ function App() {
     selectedDepartments,
     selectedAssignees,
     selectedStatuses,
+    sortBy,
+    sortDirection,
     maxTasks,
     toggleDepartment,
     toggleAssignee,
     toggleStatus,
+    setSortBy,
+    toggleSortDirection,
     setMaxTasks,
     setCurrentPage,
     clearFilters,
@@ -112,6 +116,7 @@ function App() {
           key={activeModal.mode === 'edit' ? activeModal.task.id : 'new'}
           task={activeModal.mode === 'edit' ? activeModal.task : null}
           departments={departments}
+          assignees={assignees}
           isClosing={isClosingModal}
           onSubmit={handleFormSubmit}
           onDelete={(task) => openModal({ mode: 'delete', task })}
@@ -163,6 +168,10 @@ function App() {
           totalCount={totalCount}
           currentPage={currentPage}
           totalPages={totalPages}
+          sortBy={sortBy}
+          sortDirection={sortDirection}
+          onSortByChange={setSortBy}
+          onToggleSortDirection={toggleSortDirection}
           onPageChange={setCurrentPage}
           onEditTask={(task) => openModal({ mode: 'edit', task })}
           onCreateTask={() => openModal({ mode: 'create' })}

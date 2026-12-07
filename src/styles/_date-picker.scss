@@ -5,6 +5,11 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes datepicker-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(6px); }
+}
+
 .date-picker {
   &__trigger {
     @include form-control;
@@ -34,15 +39,19 @@
   }
 
   &__popover {
-    @include surface;
+    @include floating-menu($radius-md, 0 18px 42px rgba(15, 23, 42, 0.22));
     position: fixed;
     z-index: 1200;
     display: flex;
     width: min(400px, calc(100vw - 2rem));
     max-height: calc(100vh - 2rem);
     overflow-y: auto;
-    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22);
-    animation: datepicker-in 0.16s ease forwards;
+    animation: datepicker-in 0.4s ease forwards;
+
+    &.is-closing {
+      animation: datepicker-out 0.4s ease forwards;
+      pointer-events: none;
+    }
 
     &:focus {
       outline: none;

@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useClosingTransition } from '../../hooks/useClosingTransition.js';
 import { handleFocusTrapTab } from '../../utils/focusUtils.js';
 import {
   formatDeadline,
   getTodayIsoDate,
   toIsoDate,
 } from '../../utils/taskUtils.js';
+import { CalendarIcon } from './Icons.jsx';
 
 const MONTHS = [
   'Janeiro',
@@ -79,15 +81,23 @@ function DatePicker({
 }) {
   const activeShortcuts =
     shortcuts ?? SHORTCUT_PRESETS[preset] ?? SHORTCUT_PRESETS.future;
-  const [isOpen, setIsOpen] = useState(false);
+  const {
+    isOpen,
+    isClosing,
+    open: openPopover,
+    close: startClose,
+    closeImmediately,
+  } = useClosingTransition();
   const [view, setView] = useState(() => parseIsoYearMonth(value));
   const [position, setPosition] = useState({ left: 0, bottom: 0 });
   const triggerRef = useRef(null);
   const popoverRef = useRef(null);
 
-  if (disabled && isOpen) {
-    setIsOpen(false);
-  }
+  useEffect(() => {
+    if (disabled && isOpen) {
+      closeImmediately();
+    }
+  }, [disabled, isOpen, closeImmediately]);
 
   const updatePosition = useCallback(() => {
     const trigger = triggerRef.current;
@@ -107,30 +117,33 @@ function DatePicker({
     setPosition({ left, bottom });
   }, []);
 
-  const closePopover = useCallback((restoreFocus = false) => {
-    setIsOpen(false);
-    if (restoreFocus) {
-      triggerRef.current?.focus();
-    }
-  }, []);
+  const closePopover = useCallback(
+    (restoreFocus = false) => {
+      startClose();
+      if (restoreFocus) {
+        triggerRef.current?.focus();
+      }
+    },
+    [startClose]
+  );
 
   function toggleOpen() {
     if (disabled) {
       return;
     }
 
-    if (isOpen) {
+    if (isOpen && !isClosing) {
       closePopover();
       return;
     }
 
     setView(parseIsoYearMonth(value));
     updatePosition();
-    setIsOpen(true);
+    openPopover();
   }
 
   useEffect(() => {
-    if (!isOpen) {
+    if (!isOpen || isClosing) {
       return undefined;
     }
 
@@ -172,7 +185,7 @@ function DatePicker({
       window.removeEventListener('resize', updatePosition);
       window.removeEventListener('scroll', updatePosition, true);
     };
-  }, [isOpen, closePopover, updatePosition]);
+  }, [isOpen, isClosing, closePopover, updatePosition]);
 
   const cells = useMemo(
     () => buildMonthCells(view.year, view.month),
@@ -198,7 +211,7 @@ function DatePicker({
         ref={triggerRef}
         id={id}
         type="button"
-        className={`date-picker__trigger ${isOpen ? 'is-open' : ''} ${
+        className={`date-picker__trigger ${isOpen && !isClosing ? 'is-open' : ''} ${
           value ? '' : 'is-placeholder'
         }`.trim()}
         onClick={toggleOpen}
@@ -206,32 +219,17 @@ function DatePicker({
         tabIndex={tabIndex}
         aria-invalid={invalid || undefined}
         aria-haspopup="dialog"
-        aria-expanded={isOpen}
+        aria-expanded={isOpen && !isClosing}
       >
         <span>{value ? formatDeadline(value) : placeholder}</span>
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
-          <line x1="16" x2="16" y1="2" y2="6" />
-          <line x1="8" x2="8" y1="2" y2="6" />
-          <line x1="3" x2="21" y1="10" y2="10" />
-        </svg>
+        <CalendarIcon />
       </button>
 
       {isOpen &&
         createPortal(
           <div
             ref={popoverRef}
-            className="date-picker__popover"
+            className={`date-picker__popover ${isClosing ? 'is-closing' : ''}`.trim()}
             style={{ left: `${position.left}px`, bottom: `${position.bottom}px` }}
             role="dialog"
             aria-label="Selecionar data"

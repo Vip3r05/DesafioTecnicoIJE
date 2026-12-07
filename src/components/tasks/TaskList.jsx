@@ -1,4 +1,11 @@
-import { STATUS_MODIFIER_MAP, TASK_STATUSES } from '../../data/constants.js';
+import {
+  DEFAULT_SORT_BY,
+  DEFAULT_SORT_DIRECTION,
+  STATUS_MODIFIER_MAP,
+  TASK_STATUSES,
+} from '../../data/constants.js';
+import { SortOrderIcon } from '../layout/Icons.jsx';
+import SortDropdown from './SortDropdown.jsx';
 import TaskCard from './TaskCard.jsx';
 
 function TaskList({
@@ -7,6 +14,10 @@ function TaskList({
   totalCount = 0,
   currentPage = 1,
   totalPages = 1,
+  sortBy = DEFAULT_SORT_BY,
+  sortDirection = DEFAULT_SORT_DIRECTION,
+  onSortByChange,
+  onToggleSortDirection,
   onPageChange,
   onEditTask,
   onCreateTask,
@@ -15,6 +26,12 @@ function TaskList({
     filteredCount !== totalCount
       ? `Total: ${filteredCount} / ${totalCount}`
       : `Total: ${totalCount}`;
+
+  const isDescending = sortDirection === 'desc';
+  const directionText = isDescending ? 'Decrescente' : 'Crescente';
+  const directionLabel = isDescending
+    ? 'Ordem decrescente (clicar para mudar para crescente)'
+    : 'Ordem crescente (clicar para mudar para decrescente)';
 
   return (
     <section className="task-list" aria-label="Lista de tarefas">
@@ -44,6 +61,23 @@ function TaskList({
         >
           + Nova tarefa
         </button>
+
+        <div className="task-sort">
+          <span id="task-sort-label" className="task-sort__label">
+            Ordenar por:
+          </span>
+          <SortDropdown value={sortBy} onChange={onSortByChange} />
+          <button
+            type="button"
+            className="task-sort__dir-btn"
+            onClick={onToggleSortDirection}
+            aria-label={directionLabel}
+            title={directionLabel}
+          >
+            <SortOrderIcon isDescending={isDescending} />
+            <span>{directionText}</span>
+          </button>
+        </div>
       </div>
 
       {tasks.length === 0 ? (

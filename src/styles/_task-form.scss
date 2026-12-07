@@ -1,5 +1,15 @@
 @use 'variables' as *;
 
+@keyframes suggestions-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes suggestions-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-6px); }
+}
+
 .task-form {
   &__grid {
     display: grid;
@@ -27,6 +37,7 @@
       @include form-control;
       padding: 0.55rem 0.75rem;
       font-size: 0.95rem;
+      width: 100%;
     }
 
     &--error {
@@ -44,6 +55,45 @@
     }
   }
 
+  &__autocomplete {
+    position: relative;
+  }
+
+  &__suggestions {
+    @include thin-scrollbar;
+    @include floating-menu(8px);
+    position: fixed;
+    z-index: 1200;
+    list-style: none;
+    max-height: 118px;
+    overflow-y: auto;
+    padding: 0.25rem;
+    animation: suggestions-in 0.4s ease forwards;
+
+    &.is-closing {
+      animation: suggestions-out 0.4s ease forwards;
+      pointer-events: none;
+    }
+  }
+
+  &__suggestion {
+    @include menu-option(6px);
+    height: 36px;
+    display: flex;
+    align-items: center;
+    padding: 0 0.7rem;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    &.is-active {
+      background-color: rgba($color-primary, 0.1);
+      color: $color-primary;
+      font-weight: 600;
+    }
+  }
+
   &__required {
     color: $color-danger;
     margin-left: 0.15rem;
@@ -57,9 +107,9 @@
 
   &__collapse {
     @include collapsible(
-      grid-template-rows 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-      margin-top 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.22s ease
+      grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      margin-top 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.4s ease
     );
     margin-top: 0;
 

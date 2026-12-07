@@ -1,11 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
-import { DEFAULT_MAX_TASKS, DEPARTMENTS } from '../data/constants.js';
+import {
+  DEFAULT_MAX_TASKS,
+  DEFAULT_SORT_BY,
+  DEFAULT_SORT_DIRECTION,
+  DEPARTMENTS,
+  TASK_STATUSES,
+} from '../data/constants.js';
 import {
   loadTasks,
   resetTasks as resetStoredTasks,
   saveTasks,
 } from '../services/taskStorage.js';
-import { getTodayIsoDate } from '../utils/taskUtils.js';
+import { getNowIsoDateTime, getTodayIsoDate } from '../utils/taskUtils.js';
 
 function toggleListItem(list, value) {
   return list.includes(value)
@@ -20,6 +26,47 @@ function getPageLimit(maxTasks) {
     : Number(DEFAULT_MAX_TASKS);
 }
 
+function compareStringsPt(a, b) {
+  return (a ?? '').localeCompare(b ?? '', 'pt', { sensitivity: 'base' });
+}
+
+function sortTasks(tasks, sortBy, sortDirection) {
+  const multiplier = sortDirection === 'desc' ? -1 : 1;
+
+  return [...tasks].sort((a, b) => {
+    let comparison = 0;
+
+    switch (sortBy) {
+      case 'created': {
+        const aCreated = a.createdAt || '';
+        const bCreated = b.createdAt || '';
+        comparison = aCreated.localeCompare(bCreated);
+        break;
+      }
+      case 'deadline': {
+        const aDeadline = a.deadline || '9999-99-99';
+        const bDeadline = b.deadline || '9999-99-99';
+        comparison = aDeadline.localeCompare(bDeadline);
+        break;
+      }
+      case 'assignee':
+        comparison = compareStringsPt(a.assignee?.trim(), b.assignee?.trim());
+        break;
+      case 'department':
+        comparison = compareStringsPt(a.department, b.department);
+        break;
+      case 'status':
+        comparison =
+          TASK_STATUSES.indexOf(a.status) - TASK_STATUSES.indexOf(b.status);
+        break;
+      default:
+        comparison = 0;
+    }
+
+    return comparison * multiplier;
+  });
+}
+
 /**
  * Hook principal para gerir tarefas, filtros múltiplos, paginação e persistência no localStorage.
  */
@@ -28,6 +75,8 @@ export function useTasks() {
   const [selectedDepartments, setSelectedDepartments] = useState([]);
   const [selectedAssignees, setSelectedAssignees] = useState([]);
   const [selectedStatuses, setSelectedStatuses] = useState([]);
+  const [sortBy, setSortByState] = useState(DEFAULT_SORT_BY);
+  const [sortDirection, setSortDirection] = useState(DEFAULT_SORT_DIRECTION);
   const [maxTasks, setMaxTasksState] = useState(DEFAULT_MAX_TASKS);
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -37,7 +86,9 @@ export function useTasks() {
 
   const departments = useMemo(() => {
     const fromTasks = tasks.map((task) => task.department).filter(Boolean);
-    return Array.from(new Set([...DEPARTMENTS, ...fromTasks]));
+    return Array.from(new Set([...DEPARTMENTS, ...fromTasks])).sort(
+      compareStringsPt
+    );
   }, [tasks]);
 
   const assignees = useMemo(() => {
@@ -74,15 +125,20 @@ export function useTasks() {
     });
   }, [tasks, activeSelectedDepartments, activeSelectedAssignees, selectedStatuses]);
 
+  const sortedTasks = useMemo(
+    () => sortTasks(filteredTasks, sortBy, sortDirection),
+    [filteredTasks, sortBy, sortDirection]
+  );
+
   const pageLimit = getPageLimit(maxTasks);
-  const totalPages = Math.max(1, Math.ceil(filteredTasks.length / pageLimit));
+  const totalPages = Math.max(1, Math.ceil(sortedTasks.length / pageLimit));
 
   const safePage = Math.min(currentPage, totalPages);
 
   const paginatedTasks = useMemo(() => {
     const start = (safePage - 1) * pageLimit;
-    return filteredTasks.slice(start, start + pageLimit);
-  }, [filteredTasks, pageLimit, safePage]);
+    return sortedTasks.slice(start, start + pageLimit);
+  }, [sortedTasks, pageLimit, safePage]);
 
   function toggleDepartment(department) {
     setSelectedDepartments((prev) => toggleListItem(prev, department));
@@ -96,6 +152,17 @@ export function useTasks() {
 
   function toggleStatus(status) {
     setSelectedStatuses((prev) => toggleListItem(prev, status));
+    setCurrentPage(1);
+  }
+
+  function setSortBy(value) {
+    setSortByState(value);
+    setSortDirection(DEFAULT_SORT_DIRECTION);
+    setCurrentPage(1);
+  }
+
+  function toggleSortDirection() {
+    setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
     setCurrentPage(1);
   }
 
@@ -117,6 +184,7 @@ export function useTasks() {
     const newTask = {
       id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
       ...newTaskData,
+      createdAt: getNowIsoDateTime(),
       completedAt,
     };
     setTasks((prev) => [newTask, ...prev]);
@@ -163,6 +231,8 @@ export function useTasks() {
 
   function resetTasks() {
     setTasks(resetStoredTasks());
+    setSortByState(DEFAULT_SORT_BY);
+    setSortDirection(DEFAULT_SORT_DIRECTION);
     clearFilters();
   }
 
@@ -177,10 +247,14 @@ export function useTasks() {
     selectedDepartments: activeSelectedDepartments,
     selectedAssignees: activeSelectedAssignees,
     selectedStatuses,
+    sortBy,
+    sortDirection,
     maxTasks,
     toggleDepartment,
     toggleAssignee,
     toggleStatus,
+    setSortBy,
+    toggleSortDirection,
     setMaxTasks,
     setCurrentPage,
     clearFilters,
